@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL revision session</title>
+<meta name="claude:search" content="A two-hour interactive SQL revision app for Grade 12 Informatics Practices, covering database concepts and SQL queries. Students play a starter, revise twelve concept cards with a live SQL editor, then sit a 70-mark test with marks shown at the side. It ends with an analysis report and a badge. Teal and white with yellow highlighted table rows. Also: quiz, SQL playground, mock test, exam practice.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071d23);--ink:light-dark(#10262c,#e6f1f2);--soft:light-dark(#4b6269,#a3bcc1);--teal:light-dark(#00566b,#0b4a5a);--link:light-dark(#00566b,#7fd3e3);--on:#fff;--wash:light-dark(#e3f1f3,#0d2f38);--line:light-dark(#b9cfd4,#28505b);--mark:light-dark(#ffd84d,#ffd84d);--markink:#2b2200;--bad:light-dark(#b3261e,#ff9b91);--good:light-dark(#00664f,#7fe0bd);--mono:"JetBrains Mono",Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 14px;text-wrap:balance}h2{font-size:clamp(28px,3.4vw,38px);line-height:1.08;font-weight:800;margin:0 0 8px}h3{font-size:21px;line-height:1.25;margin:0 0 8px}p{margin:0 0 12px;max-width:68ch}
+.w{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}.scroll{overflow-x:auto}code,pre,.sql{font-family:var(--mono)}code{font-size:.92em;overflow-wrap:anywhere}pre{margin:0 0 14px;padding:12px 14px;background:var(--wash);border-radius:6px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}button{min-height:44px;padding:8px 18px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}button:hover{border-color:var(--link)}button.go{background:var(--teal);color:var(--on);border-color:var(--teal)}button.hot{background:var(--mark);color:var(--markink);border-color:var(--mark)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.soft{color:var(--soft)}.bad{color:var(--bad)}.good{color:var(--good)}
+table{border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:700}td.n{font-style:italic;color:var(--soft)}
+input[type=text]{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px;line-height:1.5;resize:vertical;display:block}textarea.sql{font-size:16px;background:var(--wash)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--teal);color:var(--on)}#top .w{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between;padding-top:8px}#top b{font-size:17px}#clock{font-variant-numeric:tabular-nums}
+nav{display:flex;width:100%;gap:4px;overflow-x:auto}nav a{flex:none;color:var(--on);text-decoration:none;font-weight:700;padding:11px 16px;border-radius:6px 6px 0 0}nav a:hover{background:#ffffff22}nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding:clamp(24px,4vw,48px) 0 64px;min-height:70vh}
+</style>
+<header id="top"><div class="w"><b>SQL revision session</b><span id="clock"></span>
+<nav aria-label="Session parts" id="nav"></nav></div></header>
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}.demo{background:var(--teal);color:var(--on);padding:clamp(16px,2.4vw,28px);border-radius:10px}.demo pre{background:#00000033;color:#fff;min-height:3.4em}.demo th,.demo td{border-color:#ffffff33}.demo td.n{color:#ffffffaa}.demo button{background:transparent;color:#fff;border-color:#ffffff77;padding:6px 12px}.demo button[aria-pressed=true]{background:#fff;color:#003d4d}
+tr{transition:background .25s}tr.hit td,.hit{background:var(--mark)!important;color:var(--markink)!important}
+.form{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:18px 0}.form label{font-weight:700;font-size:14px}
+.plan{display:flex;gap:3px;margin:clamp(28px,4vw,48px) 0 0}.plan>a{color:var(--ink);text-decoration:none;background:var(--wash);padding:14px;min-width:0}.plan b{display:block;font-size:26px;line-height:1.1}.plan>a:hover{background:var(--mark);color:var(--markink)}.plan strong{display:block}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.plan{flex-direction:column}.plan>a{flex:none!important;display:flex;gap:14px;align-items:baseline}.plan b{width:96px;flex:none}}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.bin{background:var(--wash);border-radius:8px;padding:12px;min-height:130px}.bin b{font-size:20px}.bin span{display:block;font:600 14px var(--mono);margin-top:6px;overflow-wrap:anywhere}
+.pick tbody tr{cursor:pointer}.pick tbody tr:hover{background:var(--wash)}.pick input{width:22px;height:22px;accent-color:#00566b}.pick td{height:44px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;margin-bottom:12px}.chips button{flex:none;padding:6px 14px;font-weight:500}.chips button.done{background:var(--wash)}.chips button[aria-current]{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:700}
+ul.pts{padding-left:20px;margin:0 0 16px}ul.pts li{margin-bottom:6px}ul.pts li::marker{color:var(--link)}
+.fig{background:var(--wash);border-radius:10px;padding:18px;margin-bottom:18px}.fig p{margin:10px 0 0}.fig button{padding:6px 12px;font-size:15px}.fig button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.cells{display:flex;gap:3px;margin:6px 0 14px}.cells i{flex:1;max-width:52px;text-align:center;font:600 18px/42px var(--mono);background:var(--bg);border-radius:4px;transition:background .2s}.cells i small{display:block;font-size:13px;line-height:20px;font-weight:400}.cells .pad{background:repeating-linear-gradient(45deg,var(--line) 0 3px,transparent 3px 8px)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.trio>div{background:var(--bg);border-radius:8px;padding:12px}.trio b{font-size:20px}.trio code{display:block}
+.mx td,.mx th{padding:5px 8px;text-align:center;font-size:14px}.mx .dim{opacity:.3}.mx td{transition:opacity .25s}
+.out{margin-top:12px}.out .res{margin-bottom:14px}.out .msg{font:600 14px/1.5 var(--mono)}.ed{margin-bottom:18px}.ed .row{margin-top:10px}
+.quick{border-top:2px solid var(--ink);padding-top:14px;margin-top:8px}.opts{display:grid;gap:8px;margin:12px 0}.opts button{text-align:left;font-weight:500;padding:10px 14px;overflow-wrap:anywhere}.opts button.sel{border-color:var(--link);box-shadow:inset 0 0 0 1.5px var(--link)}.opts .ok{background:var(--wash);border-color:var(--good);opacity:1}.opts .no{border-color:var(--bad);opacity:1}.opts .ok::after{content:" (correct)";font-weight:700}.opts .no::after{content:" (your answer)";font-weight:700}
+.opts.code button{font-family:var(--mono);font-size:14px}
+.test{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:clamp(18px,3vw,44px);align-items:start}.side{position:sticky;top:12px;background:var(--teal);color:#fff;border-radius:10px;padding:16px}.side .big{font-size:52px;font-weight:800;line-height:1}.side .big small{font-size:20px;font-weight:500}.side button{display:flex;width:100%;justify-content:space-between;background:transparent;border:0;color:#fff;padding:8px 10px;margin:0;font-weight:500;text-align:left}.side button:hover{background:#ffffff22}.side button[aria-current]{background:#fff;color:#003d4d;font-weight:700}.side .hot{background:var(--mark);color:var(--markink);justify-content:center;font-weight:700;margin-top:10px}.side .hot:hover{background:#ffe88a}.tm{font-variant-numeric:tabular-nums;margin:6px 0 10px}
+.pbar{height:8px;background:#ffffff33;border-radius:4px;margin:10px 0 6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--mark)}
+@media(max-width:760px){.test{grid-template-columns:minmax(0,1fr)}.side{order:-1;top:0;z-index:3;border-radius:0 0 10px 10px;padding:10px 14px;margin:0 -4px}.side .big{font-size:26px;display:inline-block}.side .big small{font-size:16px}.side .top{display:flex;justify-content:space-between;align-items:center}.side .tm{margin:0}.side .secs{display:flex;overflow-x:auto}.side .secs button{width:auto;flex:none;gap:8px}.side .hint{display:none}.side .hot{display:none}nav a{padding:11px 10px}}
+.q{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px 16px;padding:22px 0;border-top:1px solid var(--line)}.q .mk{text-align:center;font-weight:800;font-size:20px;background:var(--wash);border-radius:8px;padding:8px 2px;height:max-content;line-height:1.2}.q .mk small{display:block;font-size:13px;font-weight:500}.q .mk.full{background:var(--teal);color:#fff}.q .lv{font-size:14px;color:var(--soft)}.q .ask{font-size:17px;font-weight:500;margin:2px 0 10px;overflow-wrap:anywhere}.fb{background:var(--wash);border-radius:8px;padding:12px 14px;margin-top:12px}.fb p:last-child,.fb pre:last-child{margin-bottom:0}.fb pre{background:var(--bg);margin-top:6px}
+.tabs{background:var(--wash);border-radius:10px;padding:14px 16px;margin:14px 0 20px}.tabs summary{font-weight:700;cursor:pointer;min-height:30px}.tabs h4{margin:14px 0 4px;font-size:15px}.tabs td,.tabs th{padding:5px 10px;font-size:14px}
+.rep{display:grid;grid-template-columns:280px minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-bottom:36px}.rep svg{width:100%;max-width:280px;display:block;margin:auto}.score{font-size:clamp(60px,9vw,104px);font-weight:800;line-height:1}.score small{font-size:.35em;font-weight:500}@media(max-width:700px){.rep{grid-template-columns:minmax(0,1fr)}.rep svg{max-width:210px}}
+.bar{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 62px;gap:12px;align-items:center;padding:7px 0}.bar div{height:20px;background:var(--wash);border-radius:3px}.bar i{display:block;height:100%;background:var(--link);border-radius:3px}.bar.low i{background:var(--bad)}.bar span:last-child{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}@media(max-width:480px){.bar{grid-template-columns:minmax(0,1fr) 62px}.bar div{grid-column:1/-1;grid-row:2}}
+.medals{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.medals span{background:var(--mark);color:var(--markink);font-weight:700;padding:6px 14px;border-radius:20px}
+section.b{margin:0 0 40px}.rev{border-top:1px solid var(--line);padding:12px 0}.rev summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:12px;min-height:32px}.rev summary b{text-align:right}.adj button{min-width:44px;padding:6px}.adj button[aria-pressed=true]{background:var(--teal);color:#fff}
+dialog{border:0;border-radius:12px;padding:24px;max-width:440px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#001a21aa}
+footer{border-top:1px solid var(--line);padding:18px 0;font-size:14px;color:var(--soft)}
+</style>
+<main><div class="w" id="app"><h1>SQL revision session</h1><p>Getting the tables ready…</p></div></main>
+<dialog id="dlg"><h3 id="dt"></h3><p id="dp"></p><div class="row"><button class="go" id="dy"></button><button id="dn">Go back</button></div></dialog>
+<footer><div class="w">Grade 12 Informatics Practices (065). Unit 3, Review of Database Concepts and SQL. Unit 4, Database Query using SQL. The names and records are made up. SQL runs inside this page.</div></footer>
+<script src="sql-asm.js"></script><script src="engine.js"></script><script src="data.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), app = $('#app'), KEY = 'sql-revision-34';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
+const fresh = () => ({ name:'', cls:'', began:0, sort:{}, pick:PICK.map(() => ({ sel:[], done:0 })), pi:0, card:0, quick:{}, sqls:{}, lab:'SELECT * FROM STUDENT;', t:{ on:0, sec:0, start:0, end:0, seed:1, ans:{}, dr:{}, adj:{} } });
+let S = fresh(), fig = {}, demo = 0, outs = {}, labdb = null;
+const TESTMIN = 70, VIEWS = [['home','Start'],['starter','Starter'],['revise','Revise'],['lab','SQL lab'],['test','Test'],['report','Report']];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const view = () => { const h = location.hash.slice(1); return VIEWS.some(v => v[0] === h) ? h : 'home'; };
+const go = v => { if (location.hash.slice(1) === v) draw(); else location.hash = v; scrollTo(0, 0); };
+const clk = s => { s = Math.max(0, Math.floor(s)); return `${s >= 3600 ? Math.floor(s/3600) + ':' : ''}${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
+const code = s => esc(s);
+
+// ---------- tables and SQL output
+const tbl = (r, hit) => `<div class="scroll"><table><thead><tr>${r.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(v => `<tr class="${hit && hit(v) ? 'hit' : ''}">${v.map(x => x === null ? '<td class="n">NULL</td>' : `<td>${esc(typeof x === 'number' ? Math.round(x*1e4)/1e4 : x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const output = rs => !rs ? '' : !rs.length ? '<p class="msg">Type a query first.</p>' : rs.map(r => `<div class="res">${r.err ? `<p class="msg bad" role="alert">ERROR: ${esc(r.err)}</p>` : r.cols ? (r.rows.length ? tbl(r) + `<p class="soft">${r.rows.length} row${r.rows.length === 1 ? '' : 's'}</p>` : '<p class="msg">Empty set: no rows match.</p>') : `<p class="msg good">${esc(r.msg)}</p>`}</div>`).join('');
+const once = (key, sql) => { const d = Eng.make(DBS[key]); try { return Eng.run(d, sql); } finally { d.close(); } };
+const STU = once2(() => once('main', 'SELECT * FROM STUDENT')[0]);
+function once2(f) { let v; return () => v ??= f(); }
+const editor = (id, sql, extra = '') => `<div class="ed"><label for="ed-${id}"><b>SQL editor</b></label><textarea class="sql" id="ed-${id}" data-sql="${id}" rows="${Math.min(9, Math.max(3, sql.split('\n').length + 1))}" spellcheck="false" autocapitalize="off" autocorrect="off">${esc(sql)}</textarea><div class="row"><button class="go" data-a="run" data-v="${id}">Run query</button>${extra}<span class="soft">Ctrl + Enter also runs</span></div><div class="out" id="out-${id}" aria-live="polite">${output(outs[id])}</div></div>`;
+const tables = key => { const d = Eng.make(DBS[key]); const h = Eng.names(d).map(n => `<h4>${n}</h4>${tbl(Eng.run(d, 'SELECT * FROM ' + n)[0])}`).join(''); d.close(); return h; };
+
+// ---------- start
+const DEMO = [["Name starts with N", "SELECT * FROM STUDENT\nWHERE Name LIKE 'N%';"], ['In house 2', 'SELECT * FROM STUDENT\nWHERE HouseID = 2;'], ['Born in 2008', 'SELECT * FROM STUDENT\nWHERE YEAR(DOB) = 2008;']];
+const PLAN = [['starter',10,'Starter','Sort commands, pick rows'],['revise',35,'Revise','12 concept cards with live SQL'],['test',70,'Test','70 marks, six question types'],['report',5,'Report','Analysis and badge']];
+function home() {
+  const hit = once('main', DEMO[demo][1])[0].rows.map(r => r[0]);
+  return `<div class="hero"><div><h1>Database concepts and SQL, revised in two hours</h1><p>Warm up, go through each concept with a real SQL editor, then take a 70-mark test. Your marks show at the side as you answer.</p>
+  <div class="form"><label>Your name<input type="text" id="name" data-f="name" maxlength="40" autocomplete="off" value="${esc(S.name)}"></label><label>Section<input type="text" id="cls" data-f="cls" maxlength="8" autocomplete="off" value="${esc(S.cls)}"></label></div>
+  <p class="bad" id="nerr" role="alert" hidden>Type your name first, so that it appears on your report.</p>
+  <div class="row"><button class="go" data-a="begin">${S.began ? 'Continue the session' : 'Begin the session'}</button>${S.began ? '<button data-a="reset">Clear and start again</button>' : ''}</div></div>
+  <div class="demo"><div class="row" role="group" aria-label="Try a query">${DEMO.map((d, i) => `<button data-a="demo" data-v="${i}" aria-pressed="${i === demo}">${d[0]}</button>`).join('')}</div><pre style="margin-top:12px">${code(DEMO[demo][1])}</pre>${tbl(STU(), r => hit.includes(r[0]))}</div></div>
+  <div class="plan">${PLAN.map(p => `<a href="#${p[0]}" style="flex:${Math.max(p[1], 14)} 1 0"><b>${p[1]} min</b><span><strong>${p[2]}</strong><span class="soft">${p[3]}</span></span></a>`).join('')}</div>`;
+}
+
+// ---------- starter
+function starter() {
+  const left = SORT.filter(s => !(s[0] in S.sort)), cur = left[0], right = SORT.filter(s => S.sort[s[0]] === s[1]).length;
+  const P = S.pick[S.pi], ans = once('main', PICK[S.pi][0])[0].rows.map(r => r[0]);
+  return `<h2>Starter</h2><p>About 10 minutes, no marks. See what you already remember.</p><div class="split"><section><h3>Which family does the command belong to?</h3>
+  ${cur ? `<p>Where does <code style="font-size:20px;font-weight:600">${cur[0]}</code> go?</p><div class="row">${['DDL','DML','DQL'].map(k => `<button class="go" data-a="sort" data-v="${k}">${k}</button>`).join('')}</div>` : `<p><b>${right} of ${SORT.length} right.</b> ${right === SORT.length ? 'All three families are clear.' : 'The red ones are shown in their correct box.'}</p><button data-a="sortagain">Try again</button>`}
+  <div class="bins">${['DDL','DML','DQL'].map(k => `<div class="bin"><b>${k}</b><div class="soft">${{DDL:'structure',DML:'rows',DQL:'reading'}[k]}</div>${SORT.filter(s => s[1] === k && s[0] in S.sort).map(s => `<span class="${S.sort[s[0]] === k ? 'good' : 'bad'}">${s[0]}${S.sort[s[0]] === k ? '' : ' (you said ' + S.sort[s[0]] + ')'}</span>`).join('')}</div>`).join('')}</div></section>
+  <section><h3>Be the database</h3><p>Tap every row this query would return. Query ${S.pi + 1} of ${PICK.length}.</p><pre>${code(PICK[S.pi][0])}</pre>
+  <div class="scroll pick"><table><thead><tr><th></th>${['Name','City','Marks'].map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${STU().rows.map(r => { const on = P.sel.includes(r[0]); return `<tr class="${P.done ? (ans.includes(r[0]) ? 'hit' : '') : on ? 'hit' : ''}" data-a="row" data-v="${r[0]}"><td><input type="checkbox" id="pk${r[0]}" aria-label="${r[1]}" ${on ? 'checked' : ''} ${P.done ? 'disabled' : ''}></td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[4] === null ? 'n' : ''}">${r[4] ?? 'NULL'}</td></tr>`; }).join('')}</tbody></table></div>
+  <div style="margin-top:14px" aria-live="polite">${P.done ? `<p><b class="${P.ok ? 'good' : 'bad'}">${P.ok ? 'Exactly right.' : 'Not quite. The yellow rows are the result.'}</b> ${PICK[S.pi][1]}</p><button class="go" data-a="pnext">${S.pi < PICK.length - 1 ? 'Next query' : 'Go to Revise'}</button>` : '<button class="go" data-a="pcheck">Check the rows</button>'}</div></section></div>`;
+}
+
+// ---------- concept figures
+const fb = (g, v, t) => `<button data-a="fig" data-g="${g}" data-v="${v}" aria-pressed="${fig[g] === v}">${t}</button>`;
+const FIG = {
+  dbms: () => `<svg viewBox="0 0 520 250" role="img" aria-label="Three separate files hold different phone numbers for Arjun, while a DBMS holds one record used by all offices" style="width:100%;display:block" font-family="Figtree,sans-serif" font-size="15" fill="var(--ink)">
+   <text x="4" y="18" font-weight="700">Separate files</text>${[['Library','050 555 0101'],['Bus','050 555 0101'],['Office','050 555 0199']].map((f, i) => `<g transform="translate(4 ${32 + i*70})"><path d="M0 8h60l10 10h130v42H0z" fill="var(--bg)"/><text x="10" y="37">${f[0]}</text><text x="10" y="55" font-size="14" fill="${i === 2 ? 'var(--bad)' : 'var(--soft)'}">Arjun ${f[1]}</text></g>`).join('')}
+   <text x="280" y="18" font-weight="700">One database</text>${[['Library',52],['Bus',122],['Office',192]].map(f => `<path d="M330 ${f[1] + 14}L400 134" stroke="var(--link)" stroke-width="2"/><rect x="262" y="${f[1]}" width="72" height="30" rx="4" fill="var(--bg)"/><text x="270" y="${f[1] + 20}">${f[0]}</text>`).join('')}
+   <path d="M392 88v92a58 16 0 0 0 116 0V88z" fill="var(--teal)"/><ellipse cx="450" cy="88" rx="58" ry="16" fill="var(--link)"/><text x="450" y="132" fill="#fff" text-anchor="middle" font-weight="700">DBMS</text><text x="450" y="153" fill="#fff" text-anchor="middle" font-size="14">Arjun, once</text></svg><p>The office file was updated and the others were not. With one shared record this cannot happen.</p>`,
+  keys: () => { const m = { pk:[[0],'AdmNo is the primary key: chosen, unique and never NULL.'], ck:[[0,1],'AdmNo and Email are both unique, so both are candidate keys.'], ak:[[1],'Email could have been the key but was not chosen, so it is the alternate key.'], fk:[[3],'HouseID refers to the primary key of HOUSE, so it is a foreign key. Its values may repeat.'], tu:['r','One row is a tuple. Three tuples: cardinality 3.'], at:[[2],'One column is an attribute. Four attributes: degree 4.'] }, k = fig.keys ||= 'pk', [c, t] = m[k];
+    const R = [['1201','arjun@mail','Arjun','1'],['1202','faizan@mail','Faizan','2'],['1203','kiran@mail','Kiran','1']];
+    return `<div class="row">${[['pk','Primary key'],['ck','Candidate keys'],['ak','Alternate key'],['fk','Foreign key'],['tu','Tuple'],['at','Attribute']].map(x => fb('keys', ...x)).join('')}</div><div class="scroll" style="margin-top:12px"><table><thead><tr>${['AdmNo','Email','Name','HouseID'].map((h, i) => `<th class="${c !== 'r' && c.includes(i) ? 'hit' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${R.map((r, y) => `<tr>${r.map((v, i) => `<td class="${c === 'r' ? (y === 1 ? 'hit' : '') : c.includes(i) ? 'hit' : ''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p>${t}</p>`; },
+  classify: () => `<div class="trio">${[['DDL','Data Definition',['CREATE','ALTER','DROP'],'structure'],['DML','Data Manipulation',['INSERT','UPDATE','DELETE'],'rows'],['DQL','Data Query',['SELECT'],'reading only']].map(d => `<div><b>${d[0]}</b><br>${d[1]}<br><span class="soft">${d[3]}</span>${d[2].map(x => `<code>${x}</code>`).join('')}</div>`).join('')}</div>`,
+  types: () => { const w = 'DUBAI', c = p => `<div class="cells">${[...w].map(x => `<i>${x}</i>`).join('')}${p ? '<i class="pad"></i>'.repeat(4) : ''}</div>`; return `<b>CHAR(9)</b> stores DUBAI in 9 places${c(1)}<b>VARCHAR(9)</b> stores it in 5${c(0)}<p>The striped places are spaces added to reach the fixed length.</p>`; },
+  text: () => { const m = { l:['LEFT(s,3)',[0,1,2],'SHA'], r:['RIGHT(s,3)',[4,5,6],'JAH'], m:['MID(s,4,3)',[3,4,5],'RJA'], i:["INSTR(s,'A')",[2],'3, the first A'] }, k = fig.text ||= 'm'; return `<div class="row">${Object.keys(m).map(x => fb('text', x, `<code>${esc(m[x][0])}</code>`)).join('')}</div><div class="cells" style="margin-top:14px">${[...'SHARJAH'].map((c, i) => `<i class="${m[k][1].includes(i) ? 'hit' : ''}">${c}<small>${i + 1}</small></i>`).join('')}</div><p>Result: <b>${m[k][2]}</b></p>`; },
+  group: () => { const k = fig.group ||= '1', G = [['Sharjah',[['Arjun',88],['Rohan',91],['Nikhil',79]]],['Dubai',[['Faizan',74],['Zayan',65]]],['Ajman',[['Kiran',null]]]]; return `<div class="row">${fb('group','1','1. Rows in groups')}${fb('group','2','2. One row each')}${fb('group','3','3. HAVING')}</div><div class="trio" style="margin-top:12px">${G.map(g => `<div style="${k === '3' && g[1].length < 2 ? 'opacity:.35' : ''}" class="${k === '3' && g[1].length > 1 ? 'hit' : ''}"><b style="font-size:17px">${g[0]}</b>${k === '1' ? g[1].map(r => `<br>${r[0]} ${r[1] ?? 'NULL'}`).join('') : `<br>COUNT(*) ${g[1].length}<br>AVG ${g[0] === 'Ajman' ? 'NULL' : g[0] === 'Dubai' ? 69.5 : 86}`}</div>`).join('')}</div><p>${{1:'GROUP BY City collects the six rows into three groups.',2:'Each group becomes one row, and the aggregates are worked out for each.',3:'HAVING COUNT(*) >= 2 keeps two groups and drops Ajman.'}[k]}</p>`; },
+  join: () => { const k = fig.join ||= 'c', H = once('main', 'SELECT HouseID, HouseName FROM HOUSE')[0].rows; return `<div class="row">${fb('join','c','Cartesian product')}${fb('join','e','Equi join')}</div><div class="scroll mx" style="margin-top:12px"><table><thead><tr><th></th>${H.map(h => `<th>${h[0]} ${h[1]}</th>`).join('')}</tr></thead><tbody>${STU().rows.map(r => `<tr><th>${r[1]} ${r[5]}</th>${H.map(h => { const m = r[5] === h[0]; return `<td class="${k === 'c' ? 'hit' : m ? 'hit' : 'dim'}">${r[5]} ${m ? '=' : '≠'} ${h[0]}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><p>${k === 'c' ? 'All 6 × 4 = 24 pairs come out, even the ones that make no sense.' : 'Only the 6 pairs with equal HouseID stay. Dolphin has no students, so it does not appear.'}</p>`; }
+};
+const locked = () => `<h2>Closed during the test</h2><p>Notes and the SQL lab open again when you finish. The practical questions have their own editor.</p><button class="go" data-a="to" data-v="test">Back to the test</button>`;
+function revise() {
+  if (S.t.on === 1) return locked();
+  const c = CARDS[S.card], qa = S.quick[c.id], [q, o, k, x] = c.q, ord = shuf(o.length, c.id, 7);
+  return `<h2>Revise the concepts</h2><p>About 35 minutes, roughly 3 minutes a card. ${Object.keys(S.quick).length} of ${CARDS.length} quick checks done.</p>
+  <div class="chips" role="group" aria-label="Concept cards">${CARDS.map((d, i) => `<button data-a="card" data-v="${i}" class="${d.id in S.quick ? 'done' : ''}" ${i === S.card ? 'aria-current="true"' : ''}>${d.t}</button>`).join('')}</div>
+  <div class="split"><div><h3 style="font-size:26px">${c.t}</h3><p class="soft">Textbook ${c.no}</p>${c.p.map(p => `<p>${p}</p>`).join('')}<ul class="pts">${c.pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+  <div class="quick"><h3>Quick check</h3><p>${esc(q)}</p><div class="opts">${ord.map(i => `<button data-a="quick" data-v="${i}" class="${qa === undefined ? '' : i === k ? 'ok' : i === qa ? 'no' : ''}" ${qa === undefined ? '' : 'disabled'}>${esc(o[i])}</button>`).join('')}</div>${qa === undefined ? '' : `<p><b class="${qa === k ? 'good' : 'bad'}">${qa === k ? 'Correct.' : 'Not this time.'}</b> ${esc(x)}</p>`}</div></div>
+  <div>${c.fig ? `<div class="fig" id="fig">${FIG[c.fig]()}</div>` : ''}${c.sql ? editor(c.id, S.sqls[c.id] ?? c.sql, `<button data-a="orig" data-v="${c.id}">Reset</button>`) : ''}</div></div>
+  <div class="row" style="margin-top:24px">${S.card ? '<button data-a="card" data-v="' + (S.card - 1) + '">Previous card</button>' : ''}${S.card < CARDS.length - 1 ? `<button class="go" data-a="card" data-v="${S.card + 1}">Next: ${CARDS[S.card + 1].t}</button>` : '<button class="go" data-a="to" data-v="test">Go to the test</button>'}</div>`;
+}
+function lab() {
+  if (S.t.on === 1) return locked();
+  return `<h2>SQL lab</h2><p>A real database to practise on. Changes stay until you reset the tables.</p><div class="split"><div><div class="chips" role="group" aria-label="Example queries">${PRESETS.map((p, i) => `<button data-a="preset" data-v="${i}">${p[0]}</button>`).join('')}</div>${editor('lab', S.lab, '<button data-a="labreset">Reset tables</button>')}</div><div class="tabs" style="margin-top:0" id="labtabs">${labTables()}</div></div>`;
+}
+const labTables = () => { labdb ||= Eng.make(DBS.main); return Eng.names(labdb).map(n => { const r = Eng.run(labdb, 'SELECT * FROM ' + n)[0]; return `<h4 style="margin-top:0">${esc(n)}</h4>${r.cols ? tbl(r) : ''}<br>`; }).join(''); };
+
+// ---------- test
+function shuf(n, id, seed) { let h = seed >>> 0; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; const j = (h >>> 8) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const mk = q => S.t.adj[q.id] ?? S.t.ans[q.id]?.m ?? 0;
+const sum = qs => qs.reduce((a, q) => a + mk(q), 0), done = qs => qs.filter(q => S.t.ans[q.id]).length;
+const total = () => sum(ALLQ), of = qs => qs.reduce((a, q) => a + q.m, 0);
+const num = {}; ALLQ.forEach((q, i) => num[q.id] = i + 1);
+const model = q => q.sq ? `<pre>${code(q.sql)}</pre>` : q.a ? `<p>Answer: <b>${esc(q.id === 'c1' ? 'BookID' : q.a[0])}</b>. ${esc(q.x)}</p>` : `<p>${esc(q.x)}</p>`;
+function feedback(q) {
+  const a = S.t.ans[q.id]; if (!a) return '';
+  const m = mk(q), w = m === q.m ? 'Full marks.' : m ? `${m} of ${q.m} marks.` : 'No marks.';
+  let s = `<p><b class="${m ? 'good' : 'bad'}">${w}</b> ${esc(a.n || '')}</p>`;
+  if (a.pts) s += `<ul class="pts">${a.pts.map(p => `<li>${esc(p[0])}: <b class="${p[1] ? 'good' : 'bad'}">${p[1] ? 'found' : 'not found'}</b></li>`).join('')}</ul>`;
+  if (q.sq || q.g) s += `<p style="margin-bottom:0"><b>Model answer</b></p>`;
+  return `<div class="fb">${s}${model(q)}</div>`;
+}
+function qcard(q) {
+  const a = S.t.ans[q.id], d = S.t.dr[q.id], off = a ? 'disabled' : '';
+  let b = '';
+  if (q.A) b = `<p><b>Assertion (A):</b> ${esc(q.A)}</p><p><b>Reason (R):</b> ${esc(q.R)}</p>`; else b = `<p class="ask">${esc(q.q).replace(/_{4}/, '<u>&emsp;&emsp;&emsp;</u>')}</p>`;
+  if (q.s) b += `<pre>${code(q.s)}</pre>`;
+  if (q.o || q.A) { const o = q.A ? AR : q.o, k = q.A ? q.k : 0, ord = q.A ? [0,1,2,3] : shuf(4, q.id, S.t.seed);
+    b += `<div class="opts ${q.o && /SELECT|LIKE|FROM/.test(o[0]) ? 'code' : ''}">${ord.map(i => `<button data-a="opt" data-q="${q.id}" data-v="${i}" class="${a ? (i === k ? 'ok' : i === a.v ? 'no' : '') : d === i ? 'sel' : ''}" ${off}>${esc(o[i])}</button>`).join('')}</div>`; if (!a) b += `<button class="go" data-a="submit" data-q="${q.id}">Submit answer</button>`; }
+  else if (q.a) b += `<div class="row" style="flex-wrap:nowrap"><input type="text" id="in-${q.id}" data-d="${q.id}" aria-label="Answer to question ${num[q.id]}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(d)}" ${off} style="max-width:340px">${a ? '' : `<button class="go" style="flex:none" data-a="submit" data-q="${q.id}">Submit</button>`}</div>`;
+  else if (q.g) b += `<textarea id="in-${q.id}" data-d="${q.id}" rows="4" aria-label="Answer to question ${num[q.id]}" ${off}>${esc(d)}</textarea>${a ? '' : `<button class="go" style="margin-top:10px" data-a="submit" data-q="${q.id}">Submit answer</button>`}`;
+  else b += `<textarea class="sql" id="in-${q.id}" data-d="${q.id}" rows="4" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Query for question ${num[q.id]}" ${off}>${esc(d)}</textarea>${a ? '' : `<div class="row" style="margin-top:10px"><button data-a="try" data-q="${q.id}">Run query</button><button class="go" data-a="submit" data-q="${q.id}">Submit answer</button></div>`}<div class="out" id="out-${q.id}" aria-live="polite">${output(outs[q.id])}</div>`;
+  const m = mk(q);
+  return `<article class="q" id="q-${q.id}"><div><span class="lv">Question ${num[q.id]}, ${LV[q.l].toLowerCase()}</span>${b}<p class="bad" id="e-${q.id}" role="alert" hidden></p><div aria-live="polite">${feedback(q)}</div></div><div class="mk ${a && m === q.m ? 'full' : ''}">${a ? m : '–'}<small>of ${q.m}</small></div></article>`;
+}
+function side() {
+  return `<div class="top"><div><span class="hint">Your marks</span><div class="big">${total()}<small> / 70</small></div></div><div class="tm" id="tm"></div></div><div class="pbar"><i style="width:${done(ALLQ)/ALLQ.length*100}%"></i></div><div class="hint" style="font-size:14px;margin-bottom:8px">${done(ALLQ)} of ${ALLQ.length} questions answered</div><div class="secs">${SECTIONS.map((s, i) => `<button data-a="sec" data-v="${i}" ${i === S.t.sec ? 'aria-current="true"' : ''}><span>${s.t}</span><span>${sum(s.all)}/${s.max}</span></button>`).join('')}</div>${S.t.on === 1 ? '<button class="hot" data-a="finish">Finish the test</button>' : '<button class="hot" data-a="to" data-v="report">See the report</button>'}`;
+}
+function test() {
+  if (!S.t.on) return `<h2>Revision test</h2><p>70 marks in ${TESTMIN} minutes. Each answer is marked as soon as you submit it, and it cannot be changed after that. Move between sections in any order.</p>
+   <div class="scroll"><table><thead><tr><th>Section</th><th>Questions</th><th>Marks</th></tr></thead><tbody>${SECTIONS.map(s => `<tr><td>${s.t}</td><td>${s.cases ? s.cases.length + ' cases' : s.all.length}</td><td>${s.max}</td></tr>`).join('')}<tr><th>Total</th><th></th><th>${of(ALLQ)}</th></tr></tbody></table></div>
+   <p style="margin-top:16px">Easy ${of(ALLQ.filter(q => q.l === 'E'))} marks, average ${of(ALLQ.filter(q => q.l === 'A'))}, difficult ${of(ALLQ.filter(q => q.l === 'D'))}. Notes and the SQL lab stay closed until you finish.</p>
+   <div class="form" style="max-width:520px"><label>Your name<input type="text" id="name" data-f="name" maxlength="40" autocomplete="off" value="${esc(S.name)}"></label><label>Section<input type="text" id="cls" data-f="cls" maxlength="8" autocomplete="off" value="${esc(S.cls)}"></label></div><p class="bad" id="nerr" role="alert" hidden>Type your name first, so that it appears on your report.</p><button class="go" data-a="start">Start the test</button>`;
+  const s = SECTIONS[S.t.sec], T = k => `<details class="tabs" open><summary>Tables for these questions</summary>${tables(k)}</details>`;
+  return `<div class="test"><div><h2>${s.t}</h2><p>${s.n} This section has ${s.max} marks.</p>${s.db ? T(s.db) : ''}${s.cases ? s.cases.map((c, i) => `<h3 style="margin-top:26px">Case ${i + 1}: ${c.t}</h3><p>${c.p}</p>${T(c.db)}${c.q.map(qcard).join('')}`).join('') : s.q.map(qcard).join('')}
+  <div class="row">${S.t.sec < SECTIONS.length - 1 ? `<button class="go" data-a="sec" data-v="${S.t.sec + 1}">Next section: ${SECTIONS[S.t.sec + 1].t}</button>` : S.t.on === 1 ? '<button class="go" data-a="finish">Finish the test</button>' : ''}</div></div><aside class="side" id="side" aria-label="Marks">${side()}</aside></div>`;
+}
+function submit(q) {
+  let v = S.t.dr[q.id]; const e = $('#e-' + q.id), no = t => { e.textContent = t; e.hidden = false; };
+  if (v === undefined || (typeof v === 'string' && !v.trim())) return no(q.o || q.A ? 'Choose an option first.' : 'Write an answer first.');
+  let r;
+  if (q.o || q.A) r = { v, m: v === (q.A ? q.k : 0) ? q.m : 0 };
+  else if (q.a) { const n = v.toLowerCase().replace(/["'`;.]+$|^["'`]+/g, '').replace(/[()]/g, '').replace(/\s+/g, ' ').trim(); r = { v, m: q.a.includes(n) ? q.m : 0 }; }
+  else if (q.g) { const pts = q.g.map(g => [g[0], new RegExp(g[1], 'i').test(v)]); const m = Math.min(q.m, pts.filter(p => p[1]).length); r = { v, m, pts: q.any ? pts.filter(p => p[1]).slice(0, 4) : pts, n: q.any && !m ? 'No listed advantage was recognised.' : '' }; }
+  else { const g = Eng.grade(q, DBS[q.db], v); r = { v, m: g.marks, n: g.note }; }
+  S.t.ans[q.id] = r; save();
+  $('#q-' + q.id).outerHTML = qcard(q); $('#side').innerHTML = side(); tick();
+}
+
+// ---------- report
+const LEVEL = [[63,'Gold','SQL Master','#ffd84d','#a87400'],[53,'Silver','Query Expert','#d5dee3','#667983'],[42,'Bronze','Query Builder','#e2a06b','#8a4b1c'],[28,'Rising','Table Explorer','#8fd6e4','#0b6b80'],[0,'Starter','Keep Querying','#c4dbe0','#3e6c78']];
+const level = () => LEVEL.find(l => total() >= l[0]);
+const badge = () => { const [, a, b, c, d] = level(); return `<svg viewBox="0 0 280 310" role="img" aria-label="${a} badge: ${b}" font-family="Figtree,Arial,sans-serif" text-anchor="middle"><path d="M84 190L60 304l42-22 26 26 18-96zM196 190l24 114-42-22-26 26-18-96z" fill="${d}"/><path d="M140 6l104 60v120l-104 60L36 186V66z" fill="${d}"/><path d="M140 20l92 53v106l-92 53-92-53V73z" fill="${c}"/><path d="M140 20v212l-92-53V73z" fill="#ffffff" opacity=".22"/><g fill="#00566b"><path d="M104 66v52a36 11 0 0 0 72 0V66z"/><ellipse cx="140" cy="66" rx="36" ry="11" fill="#1f8aa3"/><path d="M104 83a36 11 0 0 0 72 0M104 101a36 11 0 0 0 72 0" fill="none" stroke="${c}" stroke-width="4"/></g><text x="140" y="162" font-size="27" font-weight="800" fill="#10262c">${a}</text><text x="140" y="184" font-size="16" font-weight="700" fill="#10262c">${b}</text><text x="140" y="208" font-size="16" font-weight="700" fill="#10262c">${total()} / 70</text></svg>`; };
+const groups = () => ({ topic: Object.keys(TOPICS).map(k => [TOPICS[k][0], ALLQ.filter(q => q.tp === k), k]), type: SECTIONS.map(s => [s.t, s.all]), lv: Object.keys(LV).map(k => [LV[k], ALLQ.filter(q => q.l === k)]) });
+const pct = qs => Math.round(sum(qs) / of(qs) * 100);
+const bars = g => g.map(([t, qs]) => `<div class="bar ${pct(qs) < 50 ? 'low' : ''}"><span>${t}</span><div><i style="width:${pct(qs)}%"></i></div><span>${sum(qs)} / ${of(qs)}</span></div>`).join('');
+const spent = () => { const m = Math.max(1, Math.round((S.t.end - S.t.start) / 6e4)); return m + (m === 1 ? ' minute' : ' minutes'); };
+const adjusted = () => Object.keys(S.t.adj).some(k => S.t.adj[k] !== (S.t.ans[k]?.m ?? 0));
+const summary = () => { const g = groups(), L = level(), d = new Date(S.t.end), f = x => x.map(([t, q]) => `  ${t}: ${sum(q)}/${of(q)} (${pct(q)}%)`).join('\n'); return `SQL revision test report\nName: ${S.name}${S.cls ? '   Section: ' + S.cls : ''}\nDate: ${d.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' })}\nMarks: ${total()}/70 (${Math.round(total()/.7)}%)${adjusted() ? '  [short answer marks changed after marking]' : ''}\nBadge: ${L[1]}, ${L[2]}\nTime taken: ${spent()}\nAnswered: ${done(ALLQ)} of ${ALLQ.length}\n\nBy topic\n${f(g.topic)}\n\nBy question type\n${f(g.type)}\n\nBy difficulty\n${f(g.lv)}`; };
+function report() {
+  if (S.t.on !== 2) return `<h2>Your report</h2><p>Your analysis and badge appear here when you finish the test.</p><button class="go" data-a="to" data-v="test">${S.t.on ? 'Back to the test' : 'Go to the test'}</button>`;
+  const g = groups(), weak = g.topic.filter(t => pct(t[1]) < 60).sort((a, b) => pct(a[1]) - pct(b[1])), strong = g.topic.filter(t => pct(t[1]) >= 80), best = [...g.topic].sort((a, b) => pct(b[1]) - pct(a[1]))[0], lv = g.lv.map(x => pct(x[1]));
+  const skip = ALLQ.length - done(ALLQ), L = LEVEL.indexOf(level()), next = L ? LEVEL[L - 1] : null;
+  const adv = lv[0] < 70 ? 'Start with the easy questions you missed. They are definitions and basic commands, and they are the quickest marks to win back.' : lv[1] < 60 ? 'The basics are in place. Practise single row functions and simple grouping next.' : lv[2] < 60 ? 'Easy and average questions are going well. Work on joins and HAVING to pick up the difficult marks.' : 'You are steady at every level. Try writing your own two-table queries in the SQL lab.';
+  return `<div class="rep">${badge()}<div><h2>${esc(S.name)}${S.cls ? ', ' + esc(S.cls) : ''}</h2><div class="score">${total()}<small> / 70</small></div><p style="margin-top:8px">${Math.round(total()/.7)}% in ${spent()}. ${skip ? `${skip} question${skip > 1 ? 's were' : ' was'} not answered. ` : 'Every question answered. '}${next ? `${next[0] - total()} more mark${next[0] - total() > 1 ? 's' : ''} would earn the ${next[1]} badge.` : ''}</p>
+   ${strong.length ? `<b>Skill badges</b><div class="medals">${strong.map(t => `<span>${t[0]}</span>`).join('')}</div>` : ''}<div class="row" style="margin-top:18px"><button class="go" data-a="copy">Copy the report</button><button data-a="dl" id="dl" hidden>Download the report</button><span id="cp" role="status"></span></div></div></div>
+  <section class="b"><h3>By topic</h3>${bars(g.topic)}</section><div class="split"><section class="b"><h3>By question type</h3>${bars(g.type)}</section><section class="b"><h3>By difficulty</h3>${bars(g.lv)}<p style="margin-top:12px">${adv}</p></section></div>
+  <section class="b"><h3>${weak.length ? 'Revise these next' : 'What to do next'}</h3>${weak.length ? `<p>These topics are below 60%. Each button opens its concept card.</p><div class="row">${weak.map(t => `<button class="hot" data-a="again" data-v="${TOPICS[t[2]][1]}">${t[0]}, ${pct(t[1])}%</button>`).join('')}</div>` : `<p>No topic is below 60%. Your strongest is ${best[0].toLowerCase()} at ${pct(best[1])}%.</p>`}</section>
+  <section class="b"><h3>Every question</h3><p>Open a question to see your answer and the correct one. Short answers are marked by looking for key points, so a teacher can change those marks here.</p>${ALLQ.map(q => { const a = S.t.ans[q.id], v = !a ? 'Not answered' : q.o ? q.o[a.v] : q.A ? AR[a.v] : a.v; return `<details class="rev" id="rv-${q.id}"><summary><span>${num[q.id]}. ${esc(q.q ? q.q.replace('____', '…') : q.A)}</span><b class="${mk(q) === q.m ? 'good' : mk(q) ? '' : 'bad'}">${mk(q)}/${q.m}</b></summary><p style="margin-top:10px"><b>Your answer</b></p><pre>${esc(v)}</pre>${a?.n ? `<p>${esc(a.n)}</p>` : ''}<p style="margin-bottom:4px"><b>Correct answer</b></p>${q.o ? `<p>${esc(q.o[0])}</p>` : q.A ? `<p>${AR[q.k]}</p>` : ''}${model(q)}${q.g ? `<div class="row adj"><b>Teacher’s mark</b>${[0,1,2].map(n => `<button data-a="adj" data-q="${q.id}" data-v="${n}" aria-pressed="${mk(q) === n}">${n}</button>`).join('')}</div>` : ''}</details>`; }).join('')}</section>
+  <button data-a="retest">Take the test again</button>`;
+}
+
+// ---------- wiring
+const DRAW = { home, starter, revise, lab, test, report };
+let dls = null;
+function draw() {
+  const v = view(); $('#nav').innerHTML = VIEWS.map(x => `<a href="#${x[0]}" ${x[0] === v ? 'aria-current="page"' : ''}>${x[1]}</a>`).join('');
+  app.innerHTML = DRAW[v](); $('#nav [aria-current]')?.scrollIntoView({ block:'nearest', inline:'nearest' }); $('.chips [aria-current]')?.scrollIntoView({ block:'nearest', inline:'center' });
+  if ($('#dl')) $('#dl').hidden = !dls && self !== top; tick();
+}
+function tick() {
+  const n = Date.now();
+  $('#clock').textContent = S.began ? (n - S.began < 72e5 ? `${S.name ? S.name + ' · ' : ''}${clk(7200 - (n - S.began)/1e3)} left in the session` : `${S.name} · session time is over`) : '2 hours';
+  const t = $('#tm'); if (t) { const l = TESTMIN*60 - ((S.t.on === 2 ? S.t.end : n) - S.t.start)/1e3; t.textContent = S.t.on === 2 ? 'Test finished' : l > 0 ? clk(l) + ' left' : 'Time is over. Finish the test.'; }
+}
+function ask(t, p, y, f) { $('#dt').textContent = t; $('#dp').textContent = p; $('#dy').textContent = y; $('#dy').onclick = () => { $('#dlg').close(); f(); }; $('#dlg').showModal(); }
+$('#dn').onclick = () => $('#dlg').close();
+const named = () => { if (S.name.trim()) return true; $('#nerr').hidden = false; $('#name').focus(); return false; };
+function runEd(id) {
+  const sql = id === 'lab' ? S.lab : S.sqls[id] ?? CARDS.find(c => c.id === id).sql;
+  outs[id] = id === 'lab' ? Eng.run(labdb ||= Eng.make(DBS.main), sql) : once('main', sql);
+  $('#out-' + id).innerHTML = output(outs[id]); if (id === 'lab') $('#labtabs').innerHTML = labTables();
+}
+const tryQ = q => { outs[q.id] = once(q.db, S.t.dr[q.id] || ''); let h = output(outs[q.id]); if (q.check && outs[q.id].some(r => r.msg) && !outs[q.id].some(r => r.err)) h += output(once(q.db, S.t.dr[q.id] + ';' + q.check).slice(-1)); $('#out-' + q.id).innerHTML = h; };
+const Q = id => ALLQ.find(q => q.id === id);
+const ACT = {
+  to: v => go(v), demo: v => { demo = +v; draw(); },
+  begin: () => { if (!named()) return; S.began ||= Date.now(); go(S.t.on ? (S.t.on === 1 ? 'test' : 'report') : 'starter'); },
+  reset: () => ask('Clear everything?', 'This removes the name, answers and marks saved in this browser, ready for a new student.', 'Clear everything', () => { S = fresh(); outs = {}; labdb = null; save(); draw(); }),
+  sort: v => { const c = SORT.find(s => !(s[0] in S.sort)); S.sort[c[0]] = v; draw(); }, sortagain: () => { S.sort = {}; draw(); },
+  row: v => { const P = S.pick[S.pi]; if (P.done) return; const i = P.sel.indexOf(+v); i < 0 ? P.sel.push(+v) : P.sel.splice(i, 1); draw(); $('#pk' + v)?.focus({ preventScroll:true }); },
+  pcheck: () => { const P = S.pick[S.pi], a = once('main', PICK[S.pi][0])[0].rows.map(r => r[0]); P.done = 1; P.ok = a.length === P.sel.length && a.every(x => P.sel.includes(x)); draw(); },
+  pnext: () => { if (S.pi < PICK.length - 1) { S.pi++; draw(); } else { S.pi = 0; S.pick = fresh().pick; go('revise'); } },
+  card: v => { S.card = +v; draw(); scrollTo(0, 0); }, quick: v => { S.quick[CARDS[S.card].id] = +v; draw(); },
+  fig: (v, e) => { fig[e.dataset.g] = v; $('#fig').innerHTML = FIG[CARDS[S.card].fig](); $(`#fig [data-v="${v}"]`)?.focus(); },
+  run: v => runEd(v), orig: v => { delete S.sqls[v]; delete outs[v]; draw(); },
+  preset: v => { S.lab = PRESETS[v][1]; $('#ed-lab').value = S.lab; runEd('lab'); }, labreset: () => { labdb = null; delete outs.lab; draw(); },
+  start: () => { if (!named()) return; const n = Date.now(); S.began ||= n; S.t = { ...fresh().t, on:1, start:n, seed:[...S.name].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, n % 9973) }; for (const q of ALLQ) delete outs[q.id]; draw(); scrollTo(0, 0); },
+  sec: v => { S.t.sec = +v; draw(); scrollTo(0, 0); },
+  opt: (v, e) => { const q = Q(e.dataset.q); S.t.dr[q.id] = +v; e.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b === e)); $('#e-' + q.id).hidden = true; },
+  submit: (v, e) => submit(Q(e.dataset.q)), try: (v, e) => tryQ(Q(e.dataset.q)),
+  finish: () => { const l = ALLQ.length - done(ALLQ); ask('Finish the test?', l ? `${l} question${l > 1 ? 's are' : ' is'} not submitted yet and will get no marks.` : 'Every question is submitted. Your report is ready.', 'Finish the test', () => { S.t.on = 2; S.t.end = Date.now(); save(); go('report'); }); },
+  again: v => { S.card = CARDS.findIndex(c => c.id === v); go('revise'); },
+  adj: (v, e) => { S.t.adj[e.dataset.q] = +v; const id = 'rv-' + e.dataset.q; const y = scrollY; draw(); $('#' + id).open = true; scrollTo(0, y); },
+  retest: () => ask('Take the test again?', 'Your present marks and report will be cleared. Copy the report first if you need it.', 'Clear and retake', () => { S.t = fresh().t; go('test'); }),
+  copy: async () => { try { await navigator.clipboard.writeText(summary()); $('#cp').textContent = 'Copied. Paste it to your teacher.'; } catch { $('#cp').innerHTML = `<textarea rows="8" aria-label="Report text" readonly>${esc(summary())}</textarea>`; $('#cp textarea').select(); } },
+  dl: async () => {
+    const f = `SQL report ${S.name.replace(/[^\p{L}\p{N} ]/gu, '')}.html`, g = groups(), tb = (t, x) => `<h2>${t}</h2><table>${x.map(([a, q]) => `<tr><td>${a}</td><td>${sum(q)} / ${of(q)}</td><td>${pct(q)}%</td></tr>`).join('')}</table>`;
+    const h = `<!DOCTYPE html><meta charset="utf-8"><title>SQL report</title><style>body{font:16px/1.5 Arial,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#10262c}svg{width:190px;float:right}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #b9cfd4;padding:5px}pre{white-space:pre-wrap;font:inherit}h2{font-size:19px;clear:both}</style>${badge()}<h1>SQL revision test report</h1><pre>${esc(summary().split('\n\n')[0].split('\n').slice(1).join('\n'))}</pre>${tb('By topic', g.topic)}${tb('By question type', g.type)}${tb('By difficulty', g.lv)}`;
+    try { if (dls) await dls.save({ filename:f, data:new Blob([h], { type:'text/html' }) }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([h], { type:'text/html' })); a.download = f; a.click(); } } catch { $('#cp').textContent = 'The download did not go through. Use Copy the report.'; }
+  }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; ACT[b.dataset.a]?.(b.dataset.v, b); save(); });
+document.addEventListener('input', e => { const d = e.target.dataset, v = e.target.value; if (d.f) { S[d.f] = v; $('#nerr').hidden = true; tick(); } else if (d.d) { S.t.dr[d.d] = v; $('#e-' + d.d).hidden = true; } else if (d.sql) { if (d.sql === 'lab') S.lab = v; else S.sqls[d.sql] = v; } save(); });
+document.addEventListener('keydown', e => { const d = e.target.dataset || {}; if (e.key !== 'Enter') return; if (e.ctrlKey || e.metaKey) { if (d.sql) runEd(d.sql); else if (d.d && Q(d.d).sq) tryQ(Q(d.d)); } else if (e.target.type === 'text' && d.d) submit(Q(d.d)); });
+addEventListener('hashchange', () => { draw(); scrollTo(0, 0); });
+const boot = async d => {
+  try { const o = d?.t ? d : JSON.parse(localStorage.getItem(KEY)); if (o?.t) S = { ...fresh(), ...o, t:{ ...fresh().t, ...o.t } }; } catch {}
+  try { await Eng.load(); } catch (e) { app.innerHTML = '<h1>The SQL engine did not load</h1><p>Reload the page. If it still fails, open it in an up-to-date Chrome, Edge or Safari.</p>'; return; }
+  draw(); setInterval(tick, 1000);
+  try { dls = await window.claude?.use?.('downloads'); if (dls && $('#dl')) $('#dl').hidden = false; } catch {}
+};
+const hot = window.claude?.hot; hot?.snapshot?.(() => S);
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script></body></html>
